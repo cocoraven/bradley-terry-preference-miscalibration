@@ -1,0 +1,59 @@
+Bradley-Terry miscalibration: two synthetic simulations
+Fixed seed 20261228; standard library only; illustrative, not peer-reviewed.
+
+========================================================================
+CASE A -- Reason-compressed cyclic preferences (price/speed/trust)
+========================================================================
+
+3000 comparisons per pair, 9000 total. True win probability is 0.75 in the cyclic direction.
+
+pair    reason     true P  observed  BT predicts  abs. error
+A vs B    price        0.75     0.763        0.504       0.246
+B vs C    speed        0.75     0.747        0.487       0.263
+C vs A    trust        0.75     0.769        0.509       0.241
+
+Fitted BT scores (scalar strength per item):
+  A: -0.007
+  B: -0.022
+  C: +0.029
+
+Mean calibration error of BT vs true pairwise probabilities: 0.250
+Log loss on the observed comparisons:  BT 0.693   reason-aware oracle 0.552
+Winner-prediction accuracy:            BT 0.595   reason-aware oracle 0.760
+
+Reading: every pairwise preference is strong and predictable, yet
+BT -- one scalar per item -- must call all three pairs coin flips.
+The label recorded *who* won and compressed away *why*; the cycle
+lives in the reasons, so a reason-free model cannot see it.
+
+========================================================================
+CASE B -- Self-selected exposure (the system picks the prominent slot)
+========================================================================
+
+True strengths span +1.2 to -1.2. The prominent slot is worth
++0.9 logits and the exploration policy gives it to the weaker item 85% of the time.
+20000 training comparisons under that policy; 20000 test comparisons under balanced exposure.
+
+item     true   naive BT  naive err  exposure-aware  aware err
+V       +1.20     +0.587     -0.613          +1.203     +0.003
+W       +0.60     +0.303     -0.297          +0.597     -0.003
+X       +0.00     -0.010     -0.010          +0.001     +0.001
+Y       -0.60     -0.280     +0.320          -0.588     +0.012
+Z       -1.20     -0.600     +0.600          -1.214     -0.014
+
+Fitted slot boost (exposure-aware model): +0.904 (true value +0.9)
+Mean absolute strength error:  naive BT 0.368   exposure-aware 0.006
+Calibration error on balanced-exposure test data:  naive BT 0.161   exposure-aware 0.012
+Log loss on balanced-exposure test data:           naive BT 0.585   exposure-aware 0.500
+
+Reading: the comparisons were not neutral evidence. Because the
+system chose the exposure, the naive fit credited the slot boost
+to weaker items and compressed the true ranking. Logging *what was
+shown, and how* -- and fitting it -- recovers the strengths.
+
+========================================================================
+Takeaway: preference data is produced by a system -- it selects
+which pairs get compared, compresses why the winner won into one
+bit, and shifts what users prefer next. Models that treat the
+labels as neutral evidence inherit all three distortions.
+========================================================================

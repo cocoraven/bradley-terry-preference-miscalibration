@@ -1,0 +1,30 @@
+name: Bug or reproducibility report
+description: Something does not rerun, or a result does not match the stated setup
+title: "[bug] "
+labels: ["bug", "reproducibility"]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: rerun
+    attributes:
+      label: Exact rerun
+      description: Command, seed, Python version, dependency versions and commit.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error
+      render: shell

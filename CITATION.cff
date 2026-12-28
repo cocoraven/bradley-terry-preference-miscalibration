@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this simulation, please cite it as below."
+title: "Where Bradley-Terry Miscalibrates: Preference Data Is Produced, Not Found"
+type: software
+authors:
+  - family-names: "Tomar"
+    given-names: "Nandita"
+    orcid: "https://orcid.org/0009-0006-8355-7411"
+repository-code: "https://github.com/cocoraven/bradley-terry-preference-miscalibration"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-28"
+keywords:
+  - preference-learning
+  - bradley-terry
+  - reward-modelling
+  - recommender-systems
+  - evaluation
+  - calibration
+abstract: >-
+  Two reproducible synthetic simulations of Bradley-Terry miscalibration
+  under reason-compressed cyclic preferences and self-selected exposure.
+  Illustrative artefact, fixed seed, standard library only.

@@ -1,0 +1,42 @@
+name: Experiment proposal
+description: Propose a simulation, estimator or diagnostic for preference miscalibration
+title: "[experiment] "
+labels: ["experiment"]
+body:
+  - type: dropdown
+    id: mechanism
+    attributes:
+      label: Mechanism
+      description: Which failure is this about?
+      options:
+        - Select — who gets compared
+        - Compress — why the winner won
+        - Drift — when preference moves
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim
+      description: What should change, in which direction, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Data-generating process and exposure rule
+      description: Include seeds, comparison graph, annotator model and any selection rule.
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Estimators and metrics
+      description: Report calibration and ranking separately where both matter.
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure mode
+      description: What result would make you abandon or revise the claim?

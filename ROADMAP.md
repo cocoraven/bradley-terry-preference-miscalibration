@@ -9,9 +9,9 @@ This project asks when a single Bradley-Terry score stops describing preference.
 ## Done
 
 - [x] Reproducible simulation of cyclic preferences and self-selected exposure (`simulation.py`).
-- [x] Interactive Space: https://huggingface.co/spaces/nanditatomar/bradley-terry-preference-miscalibration
-- [x] Synthetic dataset: https://huggingface.co/datasets/nanditatomar/bradley-terry-preference-miscalibration-synthetic
-- [x] Write-up: *When Bradley-Terry Lies*.
+- [x] Interactive Space: https://huggingface.co/spaces/nanditatomar/bradley-terry-miscalibration
+- [x] Synthetic dataset: https://huggingface.co/datasets/nanditatomar/preference-feedback-synthetic
+- [x] Drift simulation (`drift.py`): static vs recency-weighted vs rolling-window estimators over 20 periods of linear drift, with tests and CI.
 
 ## Next
 
@@ -26,8 +26,9 @@ This project asks when a single Bradley-Terry score stops describing preference.
 - [ ] Release reason-tagged examples with a data card stating what the tags do not capture.
 
 ### Drift: when preference moves
-- [ ] Simulate drifting preferences and stale comparison pools; measure how long a fitted score stays calibrated.
-- [ ] Compare static, recency-weighted and rolling-window estimators.
+- [x] Simulate drifting preferences and stale comparison pools (`drift.py`).
+- [x] Compare static, recency-weighted and rolling-window estimators.
+- [ ] Measure how long a fitted score stays calibrated as drift rate varies, including the variance cost of recency weighting when preferences are stable.
 - [ ] Add drift diagnostics to the dashboard.
 
 ## Reproducibility bar

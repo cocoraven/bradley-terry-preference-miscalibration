@@ -1,12 +1,8 @@
-<!-- Improved README for cocoraven/bradley-terry-preference-miscalibration.
-     Replace the existing README with this file. Numbers are from output.txt,
-     seed 20261228. Update Space/dataset links once those are live. -->
-
 # Where Bradley-Terry miscalibrates
 
 **Your preference data is lying to you. Here is the smallest runnable proof.**
 
-Two reproducible simulations of how preference learning breaks when the
+Three reproducible simulations of how preference learning breaks when the
 data is produced by a system: it selects which pairs get compared,
 compresses *why* the winner won into one bit, and shifts what users prefer
 next.
@@ -19,15 +15,16 @@ next.
 [interactive Space](https://huggingface.co/spaces/nanditatomar/bradley-terry-miscalibration)
 (move the cycle-strength and exposure-skew sliders) ·
 [synthetic dataset](https://huggingface.co/datasets/nanditatomar/preference-feedback-synthetic)
-(same generative process, full provenance) ·
-[write-up: When Bradley-Terry lies](#) <!-- TODO: blog URL -->
+(same generative process, full provenance)
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/cocoraven/bradley-terry-preference-miscalibration
 cd bradley-terry-preference-miscalibration
-python3 simulation.py
+python3 simulation.py   # Cases A and B
+python3 drift.py        # Case C
+python3 -m unittest discover -s tests
 ```
 
 Python 3, standard library only, fixed seed (`20261228`), under a second,
@@ -98,6 +95,31 @@ because users changed their minds, but because the system chose the
 exposure and the model treated the resulting labels as neutral evidence.
 Logging *what was shown, and how*, and fitting it, recovers the truth.
 
+
+## Case C: drifting preferences, stale comparison pool
+
+Five items, true strengths drifting linearly over 20 periods
+(1,500 comparisons each) from (+1.2, +0.6, 0, -0.6, -1.2) to the exact
+reverse, so the strongest item ends weakest. Three estimators fitted at
+the end, scored against the *current* truth ([`drift.py`](drift.py),
+seed `20261229`):
+
+| estimator | MAE vs current truth | test log loss |
+|---|---|---|
+| static (all 20 periods pooled) | 0.719 | 0.693 |
+| recency-weighted (half-life 4 periods) | 0.390 | 0.574 |
+| rolling window (last 4 periods) | 0.118 | 0.538 |
+| oracle (true current strengths) | 0.000 | 0.535 |
+
+The pooled fit is not noisy, it is stale: it averages twenty periods of
+a moving target and reports near-zero strengths for items whose current
+gap is 2.4 logits. A held-out split drawn from the same stale pool would
+reward it for describing the past, so validation has to be time-split.
+The trade-off is real in the other direction too: recency weighting and
+rolling windows discard data, so on a stable preference they pay variance
+for currency they did not need. The age of the comparison pool is part
+of the model, whether it is logged or not.
+
 ## Interpretation: select, compress, drift
 
 Preference data is not found; it is produced. Three distortions follow:
@@ -109,9 +131,10 @@ Preference data is not found; it is produced. Three distortions follow:
    Multi-reason preferences can cycle while looking like indifference
    (Case A).
 3. **Drift (endogenous drift).** Past rankings shift future preferences,
-   so the system partly manufactures what it later "satisfies". Not
-   simulated here; it is the third leg of the formulation this artefact
-   accompanies.
+   so the system partly manufactures what it later "satisfies". Case C
+   simulates the estimation side of drift: even with exogenous drift, a
+   pooled fit over a stale comparison pool confidently reports the
+   average past as the present.
 
 Practical upshot: log exposure and presentation at decision time, capture
 reasons where you can, and audit reward/preference models against the
@@ -131,10 +154,12 @@ system grading its own exam.
 
 ## Roadmap
 
-- [ ] Interactive Space with cycle/exposure sliders (in this artefact set)
-- [ ] Synthetic dataset release with schema and provenance card
-- [ ] Drift simulation: repeated exposure shifts true strengths, naive fit
-      chases its own tail
+- [x] Interactive Space with cycle/exposure sliders
+- [x] Synthetic dataset release with schema and provenance card
+- [x] Drift simulation: static vs recency-weighted vs rolling-window
+      estimators over a drifting preference (`drift.py`)
+- [ ] Endogenous drift: repeated exposure shifts true strengths, naive
+      fit chases its own tail
 - [ ] Reason-aware model comparison (multi-objective / context-dependent)
       against the oracle bound
 

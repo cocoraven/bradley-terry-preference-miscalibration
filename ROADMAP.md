@@ -12,6 +12,7 @@ This project asks when a single Bradley-Terry score stops describing preference.
 - [x] Interactive Space: https://huggingface.co/spaces/nanditatomar/bradley-terry-miscalibration
 - [x] Synthetic dataset: https://huggingface.co/datasets/nanditatomar/preference-feedback-synthetic
 - [x] Drift simulation (`drift.py`): static vs recency-weighted vs rolling-window estimators over 20 periods of linear drift, with tests and CI.
+- [x] Reason-aware model (`reasons.py`): per-reason Bradley-Terry vs scalar BT on held-out pairs, cycle mass and reason disagreement reported, shuffled-label failure mode, with tests.
 
 ## Next
 
@@ -21,8 +22,9 @@ This project asks when a single Bradley-Terry score stops describing preference.
 - [ ] Publish selection diagnostics as a reusable checklist for preference datasets.
 
 ### Compress: why the winner won
-- [ ] Add a reason-aware / multi-dimensional preference model and compare it with scalar Bradley-Terry on held-out pairs.
-- [ ] Report cycle mass and reason disagreement alongside accuracy.
+- [x] Add a reason-aware / multi-dimensional preference model and compare it with scalar Bradley-Terry on held-out pairs (`reasons.py`).
+- [x] Report cycle mass and reason disagreement alongside accuracy.
+- [x] Failure mode documented: shuffled reason labels are worse than scalar BT, most clearly with thin data.
 - [ ] Release reason-tagged examples with a data card stating what the tags do not capture.
 
 ### Drift: when preference moves

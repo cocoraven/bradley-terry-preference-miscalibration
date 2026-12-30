@@ -2,7 +2,7 @@
 
 **Your preference data is lying to you. Here is the smallest runnable proof.**
 
-Three reproducible simulations of how preference learning breaks when the
+Four reproducible simulations of how preference learning breaks when the
 data is produced by a system: it selects which pairs get compared,
 compresses *why* the winner won into one bit, and shifts what users prefer
 next.
@@ -24,6 +24,7 @@ git clone https://github.com/cocoraven/bradley-terry-preference-miscalibration
 cd bradley-terry-preference-miscalibration
 python3 simulation.py   # Cases A and B
 python3 drift.py        # Case C
+python3 reasons.py      # Case D
 python3 -m unittest discover -s tests
 ```
 
@@ -120,6 +121,34 @@ rolling windows discard data, so on a stable preference they pay variance
 for currency they did not need. The age of the comparison pool is part
 of the model, whether it is logged or not.
 
+## Case D: logging why the winner won
+
+Case A showed the winner bit compressing away the reason. Case D asks
+whether logging the reason actually helps. Six items, three reasons
+(price, speed, trust) with deliberately disagreeing true strengths:
+the best item on price is the worst on speed. Reasons disagree on
+44.4% of pairwise directions, and 3 of 20 item triples cycle under
+majority-of-reasons directions, structure a scalar score cannot
+represent at any sample size. Held-out results
+([`reasons.py`](reasons.py), seed `20261230`):
+
+| training comparisons | estimator | log loss | accuracy | calib. err |
+|---|---|---|---|---|
+| 300 | scalar BT | 0.651 | 0.629 | 0.024 |
+| 300 | reason-aware BT | 0.559 | 0.727 | 0.019 |
+| 300 | shuffled reasons | 0.726 | 0.553 | 0.109 |
+| 12,000 | scalar BT | 0.645 | 0.631 | 0.017 |
+| 12,000 | reason-aware BT | 0.537 | 0.744 | 0.009 |
+| 12,000 | shuffled reasons | 0.647 | 0.615 | 0.031 |
+
+The shuffled-label control is the point: the same model with the same
+parameter count, fed permuted reason labels, is worse than scalar BT,
+most clearly when data is thin. The gain is the information in the
+labels, not the extra capacity, and the true-label advantage shrinks
+as training data thins. Reasons help when they are real, logged
+accurately, and backed by enough comparisons per reason. Mislabeled
+or post-hoc reasons are the shuffled control with better marketing.
+
 ## Interpretation: select, compress, drift
 
 Preference data is not found; it is produced. Three distortions follow:
@@ -160,8 +189,9 @@ system grading its own exam.
       estimators over a drifting preference (`drift.py`)
 - [ ] Endogenous drift: repeated exposure shifts true strengths, naive
       fit chases its own tail
-- [ ] Reason-aware model comparison (multi-objective / context-dependent)
-      against the oracle bound
+- [x] Reason-aware model comparison vs scalar BT on held-out pairs,
+      with shuffled-label control (`reasons.py`)
+- [ ] Reason-tagged example release with a data card
 
 Issues and counterexamples welcome. If you can break the claim, that is
 the most useful contribution possible.

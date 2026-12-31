@@ -2,7 +2,7 @@
 
 **Your preference data is lying to you. Here is the smallest runnable proof.**
 
-Four reproducible simulations of how preference learning breaks when the
+Five reproducible simulations of how preference learning breaks when the
 data is produced by a system: it selects which pairs get compared,
 compresses *why* the winner won into one bit, and shifts what users prefer
 next.
@@ -25,6 +25,7 @@ cd bradley-terry-preference-miscalibration
 python3 simulation.py   # Cases A and B
 python3 drift.py        # Case C
 python3 reasons.py      # Case D
+python3 exposure.py     # Case E
 python3 -m unittest discover -s tests
 ```
 
@@ -149,13 +150,50 @@ as training data thins. Reasons help when they are real, logged
 accurately, and backed by enough comparisons per reason. Mislabeled
 or post-hoc reasons are the shuffled control with better marketing.
 
+## Case E: who gets compared, and how rarely
+
+Case B was about *how* a pair is shown. Case E is about *which* pairs
+exist at all. Twelve items in two communities of six, true strengths
+overlapping with community A stronger by 0.6 logits on average. The
+logger mostly compares within communities; we sweep the share of
+comparisons that cross, holding 6,000 logged comparisons fixed, over
+60 replications ([`exposure.py`](exposure.py), seed `20261231`):
+
+| cross share | cross comparisons | naive offset SD | IPW eff. sample size | cross rank acc (naive / IPW) | calib. err (naive / IPW) |
+|---|---|---|---|---|---|
+| 0.545 (uniform) | ~3,276 | 0.032 | 6,000 | 0.996 / 0.996 | 0.015 / 0.015 |
+| 0.100 | ~602 | 0.092 | 1,873 | 0.988 / 0.968 | 0.017 / 0.027 |
+| 0.020 | ~119 | 0.223 | 398 | 0.944 / 0.905 | 0.028 / 0.060 |
+| 0.005 | ~30 | 0.393 | 101 | 0.909 / 0.835 | 0.040 / 0.114 |
+
+The honest result is a negative one. Selection on which pair is
+compared does **not** bias the offset: the naive mean stays near the
+true +0.6 at every density, unlike Case B's unlogged position boost.
+What collapses is identification. The community offset is carried by
+the cross edges, so at 30 cross comparisons its standard deviation is
+0.39 logits, the estimated offset flips sign in 3.3% of replications,
+and the point estimate still prints to three decimals. The Fisher
+information standard error computed from the exposure rule alone
+(0.41 at the sparsest density) predicts this before any outcome is
+seen. Inverse-propensity weighting cannot fix it: reweighting 30
+comparisons to stand in for 3,000 collapses the effective sample size
+to 101 and makes cross-community ranking and calibration *worse* than
+naive BT. Ridge shrinkage trades variance for bias, winning narrowly
+on offset MAE only when the graph is thinnest (0.303 vs 0.310) while
+understating the offset (mean +0.31 vs true +0.60). Log the exposure
+rule, count your cross edges, and report the standard error the graph
+supports, or collect the comparisons that identify the ranking you
+publish.
+
 ## Interpretation: select, compress, drift
 
 Preference data is not found; it is produced. Three distortions follow:
 
 1. **Select (exposure selection).** The system chose which pairs were
    compared, and under what presentation. Unlogged, that choice is
-   absorbed into the estimated preferences (Case B).
+   absorbed into the estimated preferences (Case B), and a sparse
+   comparison graph makes cross-community rankings unidentified
+   while still looking precise (Case E).
 2. **Compress (label compression).** The winner bit hides the reason.
    Multi-reason preferences can cycle while looking like indifference
    (Case A).
@@ -179,6 +217,10 @@ system grading its own exam.
   what reason-aware modelling could recover, not a proposed method.
 - Case B's exposure effect is a single additive slot boost; real position
   and presentation effects are richer and interact with content.
+- Case E's communities are clean and static, and selection depends
+  only on the pair, never on the outcome; outcome-dependent logging
+  (escalating only close calls, say) can bias estimates in ways pair
+  selection alone does not.
 - Nothing here estimates effect sizes in any real product.
 
 ## Roadmap
@@ -191,6 +233,9 @@ system grading its own exam.
       fit chases its own tail
 - [x] Reason-aware model comparison vs scalar BT on held-out pairs,
       with shuffled-label control (`reasons.py`)
+- [x] Exposure-aware estimators (IPW, ridge) and comparison-graph
+      density sweep, calibration and ranking reported separately
+      (`exposure.py`)
 - [ ] Reason-tagged example release with a data card
 
 Issues and counterexamples welcome. If you can break the claim, that is

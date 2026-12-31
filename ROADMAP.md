@@ -13,12 +13,13 @@ This project asks when a single Bradley-Terry score stops describing preference.
 - [x] Synthetic dataset: https://huggingface.co/datasets/nanditatomar/preference-feedback-synthetic
 - [x] Drift simulation (`drift.py`): static vs recency-weighted vs rolling-window estimators over 20 periods of linear drift, with tests and CI.
 - [x] Reason-aware model (`reasons.py`): per-reason Bradley-Terry vs scalar BT on held-out pairs, cycle mass and reason disagreement reported, shuffled-label failure mode, with tests.
+- [x] Exposure/graph simulation (`exposure.py`): naive vs IPW vs ridge Bradley-Terry over a cross-community density sweep, calibration and ranking reported separately, Fisher-information SE checked against empirical SD, IPW effective-sample-size failure mode, with tests.
 
 ## Next
 
 ### Select: who gets compared
-- [ ] Add exposure-aware estimators (inverse-propensity weighting and graph-aware corrections), reporting calibration and ranking metrics separately.
-- [ ] Sweep comparison-graph density and community structure; report where rankings become graph artefacts.
+- [x] Add exposure-aware estimators (inverse-propensity weighting and ridge shrinkage), reporting calibration and ranking metrics separately (`exposure.py`).
+- [x] Sweep comparison-graph density; report where rankings become graph artefacts (`exposure.py`). Community structure beyond two equal communities remains open.
 - [ ] Publish selection diagnostics as a reusable checklist for preference datasets.
 
 ### Compress: why the winner won

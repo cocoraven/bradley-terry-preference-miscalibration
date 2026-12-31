@@ -12,9 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run drift simulation tests
+      - name: Run simulation tests
         run: python3 -m unittest discover -s tests -v
       - name: Smoke-run simulations
         run: |
           python3 simulation.py > /dev/null
           python3 drift.py > /dev/null
+          python3 reasons.py > /dev/null
+          python3 exposure.py > /dev/null

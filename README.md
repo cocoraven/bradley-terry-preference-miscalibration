@@ -2,7 +2,7 @@
 
 **Your preference data is lying to you. Here is the smallest runnable proof.**
 
-Five reproducible simulations of how preference learning breaks when the
+Six reproducible simulations of how preference learning breaks when the
 data is produced by a system: it selects which pairs get compared,
 compresses *why* the winner won into one bit, and shifts what users prefer
 next.
@@ -26,6 +26,7 @@ python3 simulation.py   # Cases A and B
 python3 drift.py        # Case C
 python3 reasons.py      # Case D
 python3 exposure.py     # Case E
+python3 feedback.py     # Case F
 python3 -m unittest discover -s tests
 ```
 
@@ -185,6 +186,46 @@ rule, count your cross edges, and report the standard error the graph
 supports, or collect the comparisons that identify the ranking you
 publish.
 
+## Case F: endogenous drift, or the leaderboard manufactures preference
+
+Cases B and E were about exposure distorting the *evidence*. Case F is
+about exposure changing the *preference itself*. Six items with close
+initial strengths (+0.25 down to -0.25, spread 0.500). The comparison
+design is balanced by construction (every pair compared exactly 50
+times per period for 20 periods), so selection cannot explain anything
+here. What varies is impressions: a leaderboard policy gives the
+current leader a large share, and exposure feeds back into true
+preference (familiarity), shifting strengths toward the exposed item
+each period. 400 replications per arm, same seed across arms so the
+first-period leader is identical in every arm
+([`feedback.py`](feedback.py), seed `20270101`). The final leaderboard
+is a BT fit on the last 4 periods, scored against two different truths:
+
+| arm | final true spread | BT MAE vs current | BT MAE vs counterfactual | BT top = initial best | wrong early leader became true top | manufactured leader gain |
+|---|---|---|---|---|---|---|
+| greedy leaderboard (leader 60% of impressions) | 1.653 | 0.052 | 0.302 | 84.2% | 51.3% | +0.972 |
+| exploration (leader 40%) | 1.112 | 0.046 | 0.159 | 90.0% | 28.6% | +0.516 |
+| uniform exposure | 0.500 | 0.042 | 0.042 | 88.5% | 0.0% | +0.000 |
+| greedy, no feedback (ablation) | 0.500 | 0.042 | 0.042 | 88.5% | 0.0% | +0.000 |
+
+The counterfactual is preference under uniform exposure, where true
+strengths never move. The greedy fit describes the manufactured
+present about as well as the uniform fit describes its present (MAE
+0.052 vs 0.042): by the end, users really do prefer the leader, and
+held-out labels from the same policy will confirm it. Scored against
+the counterfactual, the same fit is seven times further off, because
+roughly a logit of the leader's advantage was created by the exposure
+the leaderboard itself allocated. When the first-period leader was
+the wrong item (29.8% of replications), greedy exposure makes it the
+genuinely most-preferred item 51.3% of the time; exploration roughly
+halves that lock-in but still more than doubles the spread. The
+no-feedback ablation is identical to uniform exposure, which isolates
+the mechanism: uneven exposure alone does nothing here, preference
+formation does all of it. Whether the manufactured preference counts
+as success or artefact is an estimand choice, current preference
+versus preference under neutral exposure, and only a randomised
+exposure holdout can measure the second.
+
 ## Interpretation: select, compress, drift
 
 Preference data is not found; it is produced. Three distortions follow:
@@ -201,7 +242,10 @@ Preference data is not found; it is produced. Three distortions follow:
    so the system partly manufactures what it later "satisfies". Case C
    simulates the estimation side of drift: even with exogenous drift, a
    pooled fit over a stale comparison pool confidently reports the
-   average past as the present.
+   average past as the present. Case F simulates the feedback itself:
+   the final fit is calibrated for the preference the leaderboard
+   manufactured and far from the uniform-exposure counterfactual, and
+   no same-policy held-out split can separate the two.
 
 Practical upshot: log exposure and presentation at decision time, capture
 reasons where you can, and audit reward/preference models against the
@@ -221,6 +265,12 @@ system grading its own exam.
   only on the pair, never on the outcome; outcome-dependent logging
   (escalating only close calls, say) can bias estimates in ways pair
   selection alone does not.
+- Case F's feedback is a single linear familiarity term with no
+  saturation, decay or negative exposure effects, and impressions are
+  allocated by a simple win-rate leaderboard; real preference formation
+  is slower, heterogeneous and sometimes reverses. The counterfactual
+  scoring also takes a stance: it treats uniform-exposure preference as
+  the reference, which is a choice, not a fact.
 - Nothing here estimates effect sizes in any real product.
 
 ## Roadmap
@@ -229,8 +279,9 @@ system grading its own exam.
 - [x] Synthetic dataset release with schema and provenance card
 - [x] Drift simulation: static vs recency-weighted vs rolling-window
       estimators over a drifting preference (`drift.py`)
-- [ ] Endogenous drift: repeated exposure shifts true strengths, naive
-      fit chases its own tail
+- [x] Endogenous drift: leaderboard exposure shifts true strengths,
+      final fit calibrated for the manufactured present but not the
+      uniform-exposure counterfactual (`feedback.py`)
 - [x] Reason-aware model comparison vs scalar BT on held-out pairs,
       with shuffled-label control (`reasons.py`)
 - [x] Exposure-aware estimators (IPW, ridge) and comparison-graph

@@ -21,3 +21,4 @@ jobs:
           python3 reasons.py > /dev/null
           python3 exposure.py > /dev/null
           python3 feedback.py > /dev/null
+          python3 shelf_life.py > /dev/null

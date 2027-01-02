@@ -2,7 +2,7 @@
 
 **Your preference data is lying to you. Here is the smallest runnable proof.**
 
-Six reproducible simulations of how preference learning breaks when the
+Seven reproducible simulations of how preference learning breaks when the
 data is produced by a system: it selects which pairs get compared,
 compresses *why* the winner won into one bit, and shifts what users prefer
 next.
@@ -27,11 +27,11 @@ python3 drift.py        # Case C
 python3 reasons.py      # Case D
 python3 exposure.py     # Case E
 python3 feedback.py     # Case F
+python3 shelf_life.py   # Case G
 python3 -m unittest discover -s tests
 ```
 
-Python 3, standard library only, fixed seed (`20261228`), under a second,
-identical output every run. Captured output: [`output.txt`](output.txt).
+Python 3, standard library only, fixed seeds, identical output every run. Captured output: [`output.txt`](output.txt).
 
 ## The question
 
@@ -226,6 +226,43 @@ as success or artefact is an estimand choice, current preference
 versus preference under neutral exposure, and only a randomised
 exposure holdout can measure the second.
 
+## Case G: shelf life of a fitted score, and the cost of currency
+
+Case C used one fast drift. Case G sweeps the drift rate
+([`shelf_life.py`](shelf_life.py), seed `20270102`), where rate is the
+strongest item's velocity in logits per period and Case C's full
+reversal is rate about 0.126. First, a score fitted perfectly today
+and never refitted: how long until its mean calibration error against
+current truth crosses 0.05?
+
+| drift rate | 0 | 0.01 | 0.03 | 0.06 | 0.12 |
+|---|---|---|---|---|---|
+| shelf life (periods) | never | 31 | 11 | 6 | 3 |
+
+Shelf life scales as 1/rate, because what expires a score is
+cumulative drift, roughly a third of a logit for the strongest item
+here, not calendar time. A refit cadence chosen without a drift-rate
+estimate is a guess wearing a schedule. Second, the three Case C
+estimators fitted on 20 periods of 1,000 comparisons and scored
+against current truth over 30 paired replications (MAE):
+
+| drift rate | static pooled | recency (half-life 4) | rolling (last 4) |
+|---|---|---|---|
+| 0.00 | **0.016** | 0.025 | 0.042 |
+| 0.01 | 0.060 | **0.038** | 0.042 |
+| 0.03 | 0.168 | 0.088 | **0.048** |
+| 0.06 | 0.325 | 0.165 | **0.067** |
+| 0.12 | 0.681 | 0.365 | **0.119** |
+
+At zero drift the pooled fit wins and the rolling window pays about
+2.6x its error for currency it did not need. That gap is the
+insurance premium, and it is worth paying almost immediately once
+drift is real: recency weighting wins first at slow drift, the hard
+window wins once drift is fast. There is no universally right window,
+only a window matched to a measured drift rate, and the zero-drift row
+is the price of guessing wrong in the cautious direction.
+
+
 ## Interpretation: select, compress, drift
 
 Preference data is not found; it is produced. Three distortions follow:
@@ -245,7 +282,10 @@ Preference data is not found; it is produced. Three distortions follow:
    average past as the present. Case F simulates the feedback itself:
    the final fit is calibrated for the preference the leaderboard
    manufactured and far from the uniform-exposure counterfactual, and
-   no same-policy held-out split can separate the two.
+   no same-policy held-out split can separate the two. Case G prices
+   the response: a fitted score expires after a fixed amount of
+   cumulative drift, and staying current costs measurable variance
+   when preferences are in fact stable.
 
 Practical upshot: log exposure and presentation at decision time, capture
 reasons where you can, and audit reward/preference models against the
@@ -265,6 +305,11 @@ system grading its own exam.
   only on the pair, never on the outcome; outcome-dependent logging
   (escalating only close calls, say) can bias estimates in ways pair
   selection alone does not.
+- Case G's drift is proportional across items (every strength scales
+  by the same factor), so the 1/rate shelf-life scaling is partly
+  built into the model; item-specific drift would expire different
+  pairs at different times. The 0.05 calibration threshold is a
+  chosen tolerance, not a natural constant.
 - Case F's feedback is a single linear familiarity term with no
   saturation, decay or negative exposure effects, and impressions are
   allocated by a simple win-rate leaderboard; real preference formation
@@ -287,6 +332,8 @@ system grading its own exam.
 - [x] Exposure-aware estimators (IPW, ridge) and comparison-graph
       density sweep, calibration and ranking reported separately
       (`exposure.py`)
+- [x] Shelf-life sweep: calibration expiry vs drift rate, plus the
+      variance cost of recency weighting at zero drift (`shelf_life.py`)
 - [ ] Reason-tagged example release with a data card
 
 Issues and counterexamples welcome. If you can break the claim, that is

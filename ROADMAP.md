@@ -15,6 +15,7 @@ This project asks when a single Bradley-Terry score stops describing preference.
 - [x] Reason-aware model (`reasons.py`): per-reason Bradley-Terry vs scalar BT on held-out pairs, cycle mass and reason disagreement reported, shuffled-label failure mode, with tests.
 - [x] Exposure/graph simulation (`exposure.py`): naive vs IPW vs ridge Bradley-Terry over a cross-community density sweep, calibration and ranking reported separately, Fisher-information SE checked against empirical SD, IPW effective-sample-size failure mode, with tests.
 - [x] Endogenous-drift simulation (`feedback.py`): greedy vs exploration vs uniform leaderboard exposure with preference feedback, final Bradley-Terry fit scored against both current and uniform-exposure-counterfactual strengths, no-feedback ablation, wrong-early-leader lock-in rate, with tests.
+- [x] Shelf-life simulation (`shelf_life.py`): analytic calibration expiry vs drift rate (shelf life scales as 1/rate, expiring after roughly a third of a logit of cumulative drift) and the zero-drift variance premium of recency weighting and rolling windows, with tests.
 
 ## Next
 
@@ -32,7 +33,7 @@ This project asks when a single Bradley-Terry score stops describing preference.
 ### Drift: when preference moves
 - [x] Simulate drifting preferences and stale comparison pools (`drift.py`).
 - [x] Compare static, recency-weighted and rolling-window estimators.
-- [ ] Measure how long a fitted score stays calibrated as drift rate varies, including the variance cost of recency weighting when preferences are stable.
+- [x] Measure how long a fitted score stays calibrated as drift rate varies, including the variance cost of recency weighting when preferences are stable (`shelf_life.py`).
 - [x] Simulate endogenous drift: exposure allocated by the leaderboard shifts true preference itself, so the final fit is calibrated for the manufactured present but not for the uniform-exposure counterfactual (`feedback.py`).
 - [ ] Add drift diagnostics to the dashboard.
 
